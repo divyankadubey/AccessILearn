@@ -1,0 +1,56 @@
+/*
+    AccessiLearn Custom Styles
+*/
+
+/* --- General Body and Typography --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa; /* Light grey background */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex-grow: 1; /* Allow content to grow and push the footer down */
+}
+
+/* --- Navbar --- */
+.bg-primary {
+    background-color: #007bff !important; /* Standard blue for primary actions/header */
+}
+.bg-success {
+    background-color: #28a745 !important;
+}
+
+/* --- Cards and Shadows --- */
+.card {
+    border-radius: 0.75rem;
+    border: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Custom card borders for dashboards (Admin, Teacher, Student) */
+.border-start-primary { border-left: 5px solid #007bff !important; }
+.border-start-success { border-left: 5px solid #28a745 !important; }
+.border-start-warning { border-left: 5px solid #ffc107 !important; }
+.border-start-info { border-left: 5px solid #17a2b8 !important; }
+
+/* --- Footer --- */
+footer {
+    width: 100%;
+    margin-top: auto; /* Push footer to the bottom */
+    border-top: 1px solid #e9ecef;
+}
+
+/* Ensure module content is readable */
+.module-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+}

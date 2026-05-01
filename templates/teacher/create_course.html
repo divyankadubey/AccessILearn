@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1 class="h3 mb-4 text-primary">📝 {{ action }} Course</h1>
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('teacher.create_course') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-bold">Course Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold">Course Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ action }} Course</button>
+                    <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

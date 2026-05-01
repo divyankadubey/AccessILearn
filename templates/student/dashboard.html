@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">📚 Student Dashboard</h1>
+    <a href="{{ url_for('student.browse_courses') }}" class="btn btn-info btn-sm shadow-sm">
+        <i class="bi bi-search"></i> Browse All Courses
+    </a>
+</div>
+
+<div class="row">
+    
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-start border-success border-5 shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs fw-bold text-success text-uppercase mb-1">Account & Details</div>
+                        <div class="h5 mb-0 fw-bold text-gray-800">My Profile</div>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{{ url_for('student.student_profile_management') }}" class="btn btn-success btn-sm">
+                            <i class="bi bi-person-circle"></i> View/Edit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-start border-primary border-5 shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">Discover & Enroll</div>
+                        <div class="h5 mb-0 fw-bold text-gray-800">Courses Catalog ({{ enrolled_courses|length }} Enrolled)</div>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{{ url_for('student.browse_courses') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-book"></i> Go to Catalog
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-start border-info border-5 shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs fw-bold text-info text-uppercase mb-1">Currently Active</div>
+                        <div class="h5 mb-0 fw-bold text-gray-800">{{ enrolled_courses|length }} Courses</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-list-check display-5 text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <h3 class="mt-4 mb-3 text-secondary">Quick Course Sections</h3>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <a href="{{ url_for('student.enrolled_courses') }}" class="card text-center shadow-sm p-3 h-100 text-decoration-none">
+            <i class="bi bi-check2-circle text-success display-6"></i>
+            <h6 class="mt-2 text-success fw-bold">Enrolled Courses</h6>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <a href="{{ url_for('student.recommended_courses') }}" class="card text-center shadow-sm p-3 h-100 text-decoration-none">
+            <i class="bi bi-star text-warning display-6"></i>
+            <h6 class="mt-2 text-warning fw-bold">Recommended for You</h6>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <a href="{{ url_for('student.completed_courses') }}" class="card text-center shadow-sm p-3 h-100 text-decoration-none">
+            <i class="bi bi-trophy text-info display-6"></i>
+            <h6 class="mt-2 text-info fw-bold">Completed Courses</h6>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-4">
+        <a href="{{ url_for('student.browse_courses', category='All') }}" class="card text-center shadow-sm p-3 h-100 text-decoration-none">
+            <i class="bi bi-collection text-primary display-6"></i>
+            <h6 class="mt-2 text-primary fw-bold">All Courses</h6>
+        </a>
+    </div>
+
+    <div class="col-12">
+        <h2 class="mt-4 mb-3">Currently Enrolled Courses</h2>
+    </div>
+</div>
+
+<div class="row">
+    {% if enrolled_courses %}
+        {% for item in enrolled_courses %}
+        {% set course = item.course %}
+        {% set progress = item.progress %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-success">{{ course.title }}</h5>
+                    
+                    <p class="card-text text-muted small">{{ course.target_audience[:120] if course.target_audience else course.subtitle[:120] }}...</p>
+                    
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress }}%" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p class="card-text small text-end text-muted">Progress: {{ progress }}%</p>
+                    
+                    <div class="mt-auto">
+                        <a href="{{ url_for('student.view_course', course_id=course.id) }}" class="btn btn-sm btn-success w-100">
+                            <i class="bi bi-play-circle"></i> Continue Learning
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                You are not currently enrolled in any courses. 
+                <a href="{{ url_for('student.browse_courses') }}" class="alert-link">Click here to browse and enroll!</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

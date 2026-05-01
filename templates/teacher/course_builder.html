@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ... (Styles Omitted for brevity) ... */
+</style>
+
+<div class="row">
+    <!-- Sidebar Navigation -->
+    <div class="col-md-3">
+        <div class="builder-sidebar">
+            <h5 class="text-secondary mb-3">Builder Menu</h5>
+            <nav class="nav flex-column builder-nav">
+                <a class="nav-link active" href="#section-identity">1. Identity & Marketing</a>
+                <a class="nav-link" href="#section-outcomes">2. Learning Outcomes</a>
+                <a class="nav-link" href="#section-curriculum">3. Curriculum Builder</a>
+                <a class="nav-link" href="#section-pricing">4. Pricing & Assessment</a>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Main Content/Form -->
+    <div class="col-md-9">
+        <h1 class="mb-4 text-primary">📝 Course Builder: {{ course.title or 'New Course Draft' }}</h1>
+        <p class="text-muted">Fill out all sections and submit for platform review.</p>
+        <hr>
+
+        <!-- Main Form (Handles Sections 1, 2, 4 only) -->
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('teacher.course_builder', course_id=course.id if course.id else None) }}">
+
+            <!-- ============================================== -->
+            <!-- SECTION 1: COURSE IDENTITY & MARKETING -->
+            <!-- ============================================== -->
+            <div id="section-identity" class="card shadow mb-5 section-card card-identity">
+                <div class="card-header bg-primary text-white">1. Course Identity & Marketing (The Hook)</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="course_title" class="form-label">Course Title *</label>
+                            <input type="text" class="form-control check-input" id="course_title" name="course_title" value="{{ course.title or '' }}" maxlength="60" required>
+                            <div class="form-text">Max 60 characters. Must be compelling.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="course_subtitle" class="form-label">Course Subtitle *</label>
+                            <input type="text" class="form-control check-input" id="course_subtitle" name="course_subtitle" value="{{ course.subtitle or '' }}" maxlength="120" required>
+                            <div class="form-text">Max 120 characters. Essential for SEO.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="target_audience" class="form-label">Target Audience *</label>
+                        <textarea class="form-control" id="target_audience" name="target_audience" rows="3" required>{{ course.target_audience or '' }}</textarea>
+                        <div class="form-text">Detail the learner's current knowledge and their goal.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="prerequisites" class="form-label">Prerequisites</label>
+                        <textarea class="form-control" id="prerequisites" name="prerequisites" rows="2">{{ course.prerequisites or '' }}</textarea>
+                        <div class="form-text">List any required software, accounts, or skills.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Course Category *</label>
+                            <div id="category-selection-area">
+                                <!-- Categories are now buttons/tags -->
+                                {% set categories = ['Programming', 'Design', 'Business', 'Marketing', 'Photography', 'Science'] %}
+                                {% for cat in categories %}
+                                    <span class="category-tag" data-category="{{ cat }}">
+                                        {{ cat }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <!-- Hidden input field to hold the comma-separated selected categories -->
+                            <input type="hidden" id="course_category_hidden" name="course_category" value="{{ course.category or '' }}" required>
+                            <div class="form-text">Click to select primary and secondary categories.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="course_cover_image" class="form-label">Course Cover Image *</label>
+                            <input type="file" class="form-control" id="course_cover_image" name="course_cover_image" accept=".jpg, .jpeg, .png">
+                            <div class="form-text">High Resolution (1280x720px recommended).</div>
+                            {% if course.cover_image_path %}
+                                <p class="small text-success mt-2">Current Image Saved.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ============================================== -->
+            <!-- SECTION 2: LEARNING OUTCOMES & STRUCTURE -->
+            <!-- ============================================== -->
+            <div id="section-outcomes" class="card shadow mb-5 section-card card-outcomes">
+                <div class="card-header bg-success text-white">2. Learning Outcomes & Structure</div>
+                <div class="card-body">
+                    <label class="form-label">Key Takeaways * (5-10 action-oriented bullet points)</label>
+                    <div id="outcome-list">
+                        {% if outcomes %}
+                            {% for outcome in outcomes %}
+                                <div class="input-group mb-2 outcome-group">
+                                    <input type="text" class="form-control check-outcome" name="key_takeaways[]" value="{{ outcome.description }}" required>
+                                    <button type="button" class="btn btn-outline-danger btn-remove-outcome">Remove</button>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="input-group mb-2 outcome-group">
+                                <input type="text" class="form-control check-outcome" name="key_takeaways[]" required>
+                                <button type="button" class="btn btn-outline-danger btn-remove-outcome">Remove</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <button type="button" id="add-outcome" class="btn btn-sm btn-outline-success mt-2">Add another takeaway</button>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <label for="course_difficulty" class="form-label">Course Difficulty *</label>
+                            <select class="form-select" id="course_difficulty" name="course_difficulty" required>
+                                <option value="">Select Difficulty</option>
+                                {% set difficulties = ['Beginner', 'Intermediate', 'Advanced', 'All Levels'] %}
+                                {% for diff in difficulties %}
+                                <option value="{{ diff }}" {% if course.difficulty == diff %}selected{% endif %}>{{ diff }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Total Estimated Time</label>
+                            <!-- Safest Calculation Logic -->
+                            <input type="text" class="form-control" value="{{ (course.total_estimated_time | default(0) | int) / 60 | round(1) }} hours (Auto-calculated)" disabled>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SECTION 4: ASSESSMENT, RESOURCES & PRICING -->
+            <!-- ============================================== -->
+            <div id="section-pricing" class="card shadow mb-5 section-card card-pricing">
+                <div class="card-header bg-info text-white">4. Assessment, Resources & Pricing</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="final_assignment_description" class="form-label">Final Assignment/Project Description *</label>
+                        <textarea class="form-control check-required" id="final_assignment_description" name="final_assignment_description" rows="3" required>{{ course.final_assignment_description or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Certification Requirements *</label>
+                        {% set reqs = course.certification_requirements.split(',') if course.certification_requirements else [] %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="certification_requirements" value="Complete 100% of videos" {% if "Complete 100% of videos" in reqs %}checked{% endif %}>
+                            <label class="form-check-label">Complete 100% of videos</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="certification_requirements" value="Score 70% on Final Exam" {% if "Score 70% on Final Exam" in reqs %}checked{% endif %}>
+                            <label class="form-check-label">Score 70% on Final Exam</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="certification_requirements" value="Submit Final Project" {% if "Submit Final Project" in reqs %}checked{% endif %}>
+                            <label class="form-check-label">Submit Final Project</label>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="pricing_tier" class="form-label">Pricing Tier *</label>
+                            <select class="form-select" id="pricing_tier" name="pricing_tier" required>
+                                {% set tiers = ['Free', 'Fixed Price', 'Subscription Included'] %}
+                                {% for tier in tiers %}
+                                <option value="{{ tier }}" {% if course.pricing_tier == tier %}selected{% endif %}>{{ tier }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="final_price" class="form-label">Final Price (₹)*</label>
+                            <input type="number" step="0.01" class="form-control" id="final_price" name="final_price" value="{{ course.price_in_inr or 0.00 }}" {% if course.pricing_tier != 'Fixed Price' %}disabled{% endif %}>
+                            <div class="form-text">Platform commission will be automatically displayed.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submission Checklist & Buttons (Inside main form) -->
+            <div class="card shadow mb-5">
+                <div class="card-body">
+                    <h5 class="text-secondary">Submission Checklist</h5>
+                    
+                    <!-- Checklist items -->
+                    <ul class="list-unstyled small">
+                        <!-- Item 1: Title Check -->
+                        <li id="check-title" class="checklist-item form-check">
+                            <input class="form-check-input" type="checkbox" id="check-title-box" disabled>
+                            <label class="checklist-label form-check-label" for="check-title-box">Course Title and Subtitle are complete.</label>
+                        </li>
+                        
+                        <!-- Item 2: Lesson Count Check -->
+                        <li id="check-lessons" class="checklist-item form-check">
+                            <input class="form-check-input" type="checkbox" id="check-lessons-box" disabled>
+                            <label class="checklist-label form-check-label" for="check-lessons-box">
+                                Minimum 5 Lessons are uploaded and processed. 
+                                (Currently: <span id="lesson-count">
+                                    {% set total_lessons = 0 %}
+                                    {% for module in modules %}
+                                        {% set total_lessons = total_lessons + module.lessons.count() %}
+                                    {% endfor %}
+                                    {{ total_lessons }}
+                                </span>)
+                            </label>
+                        </li>
+                        
+                        <!-- Item 3: Objectives Check -->
+                        <li id="check-objectives" class="checklist-item form-check">
+                            <input class="form-check-input" type="checkbox" id="check-objectives-box" disabled>
+                            <label class="checklist-label form-check-label" for="check-objectives-box">Key Learning Objectives are defined (Min 3).</label>
+                        </li>
+                        
+                        <!-- Item 4: Pricing/Assessment Check -->
+                        <li id="check-pricing" class="checklist-item form-check">
+                            <input class="form-check-input" type="checkbox" id="check-pricing-box" disabled>
+                            <label class="checklist-label form-check-label" for="check-pricing-box">Pricing and Assessment description provided.</label>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <!-- Save Draft Button (Submits the main form) -->
+                        <button type="submit" class="btn btn-outline-primary btn-lg" name="save_action" value="draft">
+                            <i class="bi bi-save me-2"></i> Save Draft
+                        </button>
+                        <!-- Submit Course for Review Button (Will be enabled by JS on full completion) -->
+                        <button type="submit" class="btn btn-success btn-lg" name="save_action" value="submit" id="submit-review-btn" disabled>
+                            <i class="bi bi-send me-2"></i> Submit Course for Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- ============================================== -->
+        <!-- SECTION 3: CURRICULUM BUILDER (Standalone Forms) -->
+        <!-- This section contains the Module/Lesson forms outside the main form to prevent conflicts -->
+        <!-- ============================================== -->
+        <div id="section-curriculum" class="card shadow mb-5 section-card card-curriculum">
+            <div class="card-header bg-warning text-dark">3. Curriculum Builder</div>
+            <div class="card-body">
+                {% if course.id %}
+                    <p class="text-muted">Organize your course into sections (modules) and add lessons (videos).</p>
+                    
+                    <div id="curriculum">
+                        {% for module in modules %}
+                            <div class="card card-body bg-light mb-3 module-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 text-dark">Section {{ loop.index }}: {{ module.title }}</h5>
+                                    <div>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary me-2">Edit Title</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger">Delete Section</button>
+                                    </div>
+                                </div>
+                                
+                                <ul class="list-group list-group-flush mt-3 lesson-list-{{ module.id }}">
+                                    {% for lesson in module.lessons.order_by(Lesson.order) %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Lesson {{ loop.index }}: {{ lesson.title }}
+                                            <div class="btn-group">
+                                                <a href="{{ url_for('teacher.edit_lesson', lesson_id=lesson.id) }}" class="btn btn-sm btn-outline-primary">Edit Content & Video</a>
+                                                <a href="{{ url_for('teacher.view_lesson', lesson_id=lesson.id) }}" class="btn btn-sm btn-outline-info">Play</a>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                    <!-- Add Lesson Form -->
+                                    <li class="list-group-item bg-white">
+                                        <!-- CRITICAL FIX: The lesson form is now a standalone submission, targeting add_lesson -->
+                                        <form method="POST" action="{{ url_for('teacher.add_lesson', module_id=module.id) }}" class="d-flex">
+                                            <input type="text" name="new_lesson_title" placeholder="New Lesson Title" class="form-control form-control-sm me-2" required>
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Add Lesson</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Add New Module Form -->
+                    <form method="POST" action="{{ url_for('teacher.add_module', course_id=course.id) }}" class="mt-3">
+                        <div class="input-group">
+                            <input type="text" name="new_module_title" placeholder="New Section Title" class="form-control" required>
+                            <button type="submit" class="btn btn-primary">Add New Section</button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">Please fill out Section 1 and click "Save Draft" to begin building the curriculum.</div>
+                {% endif %}
+            </div>
+        </div>
+        <!-- End of Standalone Curriculum Section -->
+    </div>
+</div>
+
+<script>
+// --- JavaScript for Interactive Elements ---
+document.addEventListener('DOMContentLoaded', function () {
+    // --- Anchor Smooth Scrolling and Active State (Omitted for brevity) ---
+    const navLinks = document.querySelectorAll('.builder-nav .nav-link');
+    const sections = document.querySelectorAll('.section-card');
+    
+    // Initial removal setup for existing outcome removal
+    const outcomeList = document.getElementById('outcome-list');
+
+    // --- Dynamic Outcome Management Logic (Omitted for brevity) ---
+    const addOutcomeBtn = document.getElementById('add-outcome');
+
+    function removeOutcome(event) {
+        if (event.target.classList.contains('btn-remove-outcome')) {
+            event.target.closest('.outcome-group').remove();
+            updateChecklist();
+        }
+    }
+
+    function addOutcome() {
+        const newGroup = document.createElement('div');
+        newGroup.className = 'input-group mb-2 outcome-group';
+        newGroup.innerHTML = `
+            <input type="text" class="form-control check-outcome" name="key_takeaways[]" required>
+            <button type="button" class="btn btn-outline-danger btn-remove-outcome">Remove</button>
+        `;
+        outcomeList.appendChild(newGroup);
+        updateChecklist();
+    }
+    
+    addOutcomeBtn.addEventListener('click', addOutcome);
+    outcomeList.addEventListener('click', removeOutcome);
+
+
+    // --- Pricing Tier Toggle (Omitted for brevity) ---
+    const pricingTier = document.getElementById('pricing_tier');
+    const finalPrice = document.getElementById('final_price');
+
+    function togglePriceInput() {
+        if (pricingTier.value === 'Fixed Price') {
+            finalPrice.disabled = false;
+            finalPrice.required = true;
+        } else {
+            finalPrice.disabled = true;
+            finalPrice.required = false;
+            finalPrice.value = '0.00';
+        }
+    }
+
+    pricingTier.addEventListener('change', togglePriceInput);
+    togglePriceInput();
+    
+    // --- DYNAMIC CHECKLIST LOGIC (Fix 3) ---
+    const titleInput = document.getElementById('course_title');
+    const subtitleInput = document.getElementById('course_subtitle');
+    const assignmentInput = document.getElementById('final_assignment_description');
+    const submitBtn = document.getElementById('submit-review-btn');
+    const lessonCountElement = document.getElementById('lesson-count');
+    
+    function setCheckboxState(elementId, isValid) {
+        // Targets the physical checkbox input
+        const itemBox = document.getElementById(elementId + '-box'); 
+        if (itemBox) {
+            itemBox.checked = isValid;
+        }
+    }
+
+    function updateChecklist() {
+        let allComplete = true;
+
+        // 1. Title and Subtitle Check
+        const titleComplete = titleInput.value.trim().length > 5 && subtitleInput.value.trim().length > 5;
+        setCheckboxState('check-title', titleComplete);
+        if (!titleComplete) allComplete = false;
+        
+        // 2. Key Learning Objectives Check (Minimum 3 non-empty outcomes)
+        const outcomeInputs = document.querySelectorAll('.check-outcome');
+        let validOutcomeCount = 0;
+        outcomeInputs.forEach(input => {
+            if (input.value.trim().length > 5) {
+                validOutcomeCount++;
+            }
+        });
+        const objectivesComplete = validOutcomeCount >= 3;
+        setCheckboxState('check-objectives', objectivesComplete);
+        if (!objectivesComplete) allComplete = false;
+
+        // 3. Pricing and Assessment Description Check
+        const assignmentComplete = assignmentInput.value.trim().length > 10;
+        setCheckboxState('check-pricing', assignmentComplete);
+        if (!assignmentComplete) allComplete = false;
+        
+        // 4. Lesson Count Check (Reads the current count from Jinja output)
+        const currentLessonCount = parseInt(lessonCountElement.textContent.trim()) || 0;
+        const lessonsComplete = currentLessonCount >= 5;
+        setCheckboxState('check-lessons', lessonsComplete);
+        if (!lessonsComplete) allComplete = false;
+
+
+        // Enable/Disable Submit Button
+        submitBtn.disabled = !allComplete;
+    }
+
+    // Attach listeners to update checklist dynamically (using 'change' and 'input' for various elements)
+    document.querySelector('form').addEventListener('input', updateChecklist);
+    
+    // Run initial check when page loads
+    updateChecklist();
+    
+    // Add event listener to dynamically created outcome inputs
+    outcomeList.addEventListener('input', function(event) {
+        if (event.target.classList.contains('check-outcome')) {
+            updateChecklist();
+        }
+    });
+    
+    // --- Category Tag Selection Logic ---
+    const categoryTags = document.querySelectorAll('.category-tag');
+    const categoryHiddenInput = document.getElementById('course_category_hidden');
+
+    // Load existing selections from hidden input
+    let selectedCategories = categoryHiddenInput.value ? categoryHiddenInput.value.split(',') : [];
+    
+    // Helper function to update the UI and hidden input
+    function updateCategoryUI(tag, isSelected) {
+        const categoryValue = tag.dataset.category;
+        const index = selectedCategories.indexOf(categoryValue);
+
+        if (isSelected && index === -1) {
+            // Select (Max 3 categories)
+            if (selectedCategories.length < 3) {
+                selectedCategories.push(categoryValue);
+                tag.classList.add('selected');
+            } else {
+                alert('You can select a maximum of 3 categories.');
+            }
+        } else if (!isSelected && index > -1) {
+            // Deselect
+            selectedCategories.splice(index, 1);
+            tag.classList.remove('selected');
+        }
+
+        // Update the hidden input field (comma-separated string for form submission)
+        categoryHiddenInput.value = selectedCategories.join(',');
+        updateChecklist(); // Update checklist on category change
+    }
+
+    // Initialize UI state based on loaded data
+    categoryTags.forEach(tag => {
+        if (selectedCategories.includes(tag.dataset.category)) {
+            tag.classList.add('selected');
+        }
+        
+        // Attach click listener
+        tag.addEventListener('click', function() {
+            updateCategoryUI(tag, !tag.classList.contains('selected'));
+        });
+    });
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4 text-primary">🎬 Edit Lesson: {{ lesson.title }}</h1>
+        <p class="text-muted">Upload your video content and required resources for this lesson.</p>
+        <hr>
+
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('teacher.edit_lesson', lesson_id=lesson.id) }}" class="mt-4">
+
+            <!-- Lesson Title -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">Lesson Details</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="lesson_title" class="form-label">Lesson Title</label>
+                        <input type="text" class="form-control" id="lesson_title" name="lesson_title" value="{{ lesson.title }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Upload -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">Video Content</div>
+                <div class="card-body">
+                    {% if lesson.video_path %}
+                        <div class="alert alert-success">Current Video Saved. <a href="{{ url_for('static', filename=lesson.video_path) }}" target="_blank" class="fw-bold text-success">View Video</a></div>
+                        <!-- Display video player (NOTE: Needs JS and proper video tag) -->
+                        <video controls class="w-100 mb-3 rounded" style="max-height: 400px; background-color: #333;">
+                            <source src="{{ url_for('static', filename=lesson.video_path) }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    {% endif %}
+
+                    <label for="video_upload" class="form-label">Upload New Video * (.mp4, .mov, .avi)</label>
+                    <input class="form-control" type="file" id="video_upload" name="video_upload" accept="video/*" {% if not lesson.video_path %}required{% endif %}>
+                </div>
+            </div>
+
+            <!-- Resource Upload -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">Resources & Downloads</div>
+                <div class="card-body">
+                    {% if lesson.resource_path %}
+                        <div class="alert alert-info">Current Resource Saved. <a href="{{ url_for('static', filename=lesson.resource_path) }}" target="_blank" download class="fw-bold text-info">Download Current Resource</a></div>
+                    {% endif %}
+
+                    <label for="resource_upload" class="form-label">Upload Resource File (Templates, Starter Code, PDF)</label>
+                    <input class="form-control" type="file" id="resource_upload" name="resource_upload" accept=".pdf, .zip, .jpg, .png">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4 mb-5">
+                <a href="{{ url_for('teacher.course_builder', course_id=course_id) }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i> Back to Curriculum Builder
+                </a>
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-save me-2"></i> Save Lesson
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

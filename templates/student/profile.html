@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Styling for the floating photo */
+    .profile-photo-corner {
+        position: fixed;
+        top: 80px; /* Below navbar */
+        right: 20px;
+        z-index: 1000;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    /* Placeholder for the photo if none is uploaded */
+    .profile-photo-placeholder {
+        background-color: #f0f0f0;
+        color: #b0b0b0;
+        border: 2px solid #ddd;
+    }
+    @media (max-width: 992px) {
+        .profile-photo-corner {
+            display: none; /* Hide on small screens */
+        }
+    }
+    .profile-card {
+        border-left: 5px solid #007bff;
+        border-radius: 12px;
+    }
+    .progress-bar-text {
+        color: #333;
+        font-weight: 600;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-1">
+        <h1 class="mb-3">👤 My Profile & Account</h1>
+        <p class="lead text-primary fw-bold">{{ user.username }}</p>
+        <hr>
+
+        {% if profile.profile_photo_path %}
+            <img src="{{ url_for('static', filename=profile.profile_photo_path) }}" alt="Profile Photo" class="profile-photo-corner">
+        {% else %}
+            <div class="profile-photo-corner profile-photo-placeholder d-flex align-items-center justify-content-center">
+                 <i class="bi bi-person-fill" style="font-size: 3rem;"></i>
+            </div>
+        {% endif %}
+
+
+        <div class="card shadow mb-4 profile-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>Profile Completion: {{ completion_score }}%</h5>
+                        <div class="progress" style="width: 250px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion_score }}%" aria-valuenow="{{ completion_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('student.student_profile_management') }}" class="mt-4">
+            
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">Basic Information</div>
+                <div class="card-body">
+                    
+                    <div class="mb-3">
+                        <label for="profile_photo" class="form-label">Change Profile Photo</label>
+                        <input class="form-control" type="file" id="profile_photo" name="profile_photo" accept=".jpg, .jpeg, .png">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" value="{{ user.username }}" disabled>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{ profile.phone_number or '' }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ profile.date_of_birth.isoformat() if profile.date_of_birth else '' }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="">Select</option>
+                                {% set genders = ['Female', 'Male', 'Other'] %}
+                                {% for g in genders %}
+                                    <option value="{{ g }}" {% if profile.gender == g %}selected{% endif %}>{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4">Location</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" value="{{ profile.city or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="country" class="form-label">Country</label>
+                            <input type="text" class="form-control" id="country" name="country" value="{{ profile.country or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">Educational Information</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="institution" class="form-label">Institution / College</label>
+                            <input type="text" class="form-control" id="institution" name="institution" value="{{ profile.institution or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="course_program" class="form-label">Course or Program</label>
+                            <input type="text" class="form-control" id="course_program" name="course_program" value="{{ profile.course_program or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="year_semester" class="form-label">Year / Semester</label>
+                        <input type="text" class="form-control" id="year_semester" name="year_semester" value="{{ profile.year_semester or '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="bi bi-pencil-square me-2"></i> Edit Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

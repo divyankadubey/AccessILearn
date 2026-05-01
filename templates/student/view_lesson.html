@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-3 text-success">{{ lesson.title }}</h2>
+
+    <!-- Language Selector -->
+    <label class="fw-bold mb-2">Choose Video Language:</label>
+    <select id="langSelect" onchange="changeLang()" class="form-select mb-3 w-25">
+
+        {% if lesson.hindi_path %}
+        <option value="{{ url_for('static', filename=lesson.hindi_path) }}">Hindi</option>
+        {% endif %}
+
+        {% if lesson.tamil_path %}
+        <option value="{{ url_for('static', filename=lesson.tamil_path) }}">Tamil</option>
+        {% endif %}
+
+        {% if lesson.telugu_path %}
+        <option value="{{ url_for('static', filename=lesson.telugu_path) }}">Telugu</option>
+        {% endif %}
+    </select>
+
+    <!-- Video Player -->
+    <video id="videoPlayer" controls width="100%" class="rounded shadow">
+        {% if lesson.hindi_path %}
+        <source src="{{ url_for('static', filename=lesson.hindi_path) }}" type="video/mp4">
+        {% elif lesson.video_path %}
+        <source src="{{ url_for('static', filename=lesson.video_path) }}" type="video/mp4">
+        {% endif %}
+    </video>
+
+    <script>
+        function changeLang() {
+            const src = document.getElementById("langSelect").value;
+            const video = document.getElementById("videoPlayer");
+            video.src = src;
+            video.load();
+            video.play();
+        }
+    </script>
+
+</div>
+{% endblock %}

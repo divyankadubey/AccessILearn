@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Custom styles for the landing page */
+    .hero-section {
+        /* Enhanced Gradient Background */
+        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); /* Light Blue/Cyan Gradient */
+        padding: 6rem 0;
+        border-radius: 16px; /* Slightly more rounded */
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.2); /* Stronger blue shadow */
+        margin-top: 2rem;
+        animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-section h1 {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800; /* Bolder font */
+        color: #004c99; /* Darker blue for contrast */
+        font-size: 3.5rem; /* Slightly larger heading */
+        letter-spacing: -1px;
+    }
+    .hero-section p {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.35rem; /* Larger text */
+        color: #34495e;
+        margin-bottom: 2.5rem;
+    }
+    .feature-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border-left: 5px solid transparent; /* Placeholder for color coding */
+        border-radius: 12px;
+        text-align: center;
+        background-color: #ffffff;
+    }
+    .feature-card:hover {
+        transform: translateY(-8px); /* Deeper hover lift */
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    .feature-icon {
+        font-size: 3.5rem; /* Larger icon */
+        margin-bottom: 15px;
+    }
+    /* Specific styling for feature cards */
+    .feature-student { border-left-color: #28a745; }
+    .feature-teacher { border-left-color: #ffc107; }
+    .feature-admin { border-left-color: #dc3545; }
+    
+    .btn-cta {
+        transition: background-color 0.3s, transform 0.2s;
+        font-weight: 600;
+    }
+    .btn-primary.btn-cta {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    .btn-primary.btn-cta:hover {
+        background-color: #0056b3 !important;
+        border-color: #0056b3 !important;
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="hero-section text-center">
+    <h1>AccessiLearn: Your Digital Campus</h1>
+    <p class="lead">Flexible, role-based learning for students, educators, and administrators.</p>
+    
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg btn-cta me-3 shadow-lg">
+        <i class="bi bi-person-plus-fill me-2"></i> Get Started - Register
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg btn-cta">
+        <i class="bi bi-box-arrow-in-right me-2"></i> Log In
+    </a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card feature-student p-4 h-100">
+            <div class="feature-icon text-success">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <h5>Student Module</h5>
+            <p>Access your enrolled courses, view content, and track your progress through detailed modules and assignments.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card feature-teacher p-4 h-100">
+            <div class="feature-icon text-warning">
+                <i class="bi bi-person-video3"></i>
+            </div>
+            <h5>Teacher Module</h5>
+            <p>Create, manage, and organize course content, modules, grade submissions, and monitor student enrollment.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card feature-admin p-4 h-100">
+            <div class="feature-icon text-danger">
+                <i class="bi bi-shield-fill"></i>
+            </div>
+            <h5>Admin Module</h5>
+            <p>Full control over user accounts, roles (Teacher/Student), system configuration, and general platform maintenance.</p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5 mb-4">
+    <p class="text-muted small">AccessiLearn is built on a modern Flask, SQLAlchemy, and PostgreSQL architecture.</p>
+</div>
+
+{% endblock %}
+```eof

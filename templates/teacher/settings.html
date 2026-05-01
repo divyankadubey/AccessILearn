@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 offset-lg-1">
+        <h1 class="mb-3">⚙️ Account Settings</h1>
+        <p class="text-muted">Manage your financial details, notification preferences, and security options.</p>
+        <hr>
+
+        <form method="POST" action="{{ url_for('teacher.settings_management') }}" class="mt-4">
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-danger text-white">1. Payout & Tax Information</div>
+                <div class="card-body">
+
+                    <h5 class="mb-3">💳 Payout Details <span class="badge bg-success ms-2">Verified</span></h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="payout_method" class="form-label">Payout Method</label>
+                            <select class="form-select" id="payout_method" name="payout_method">
+                                <option value="Bank Transfer" {% if profile.payout_method == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                                <option value="PayPal" {% if profile.payout_method == 'PayPal' %}selected{% endif %}>PayPal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="tax_id_number" class="form-label">Tax/PAN ID Number (Verification Required)</label>
+                            <input type="text" class="form-control" id="tax_id_number" name="tax_id_number" value="{{ profile.tax_id_number or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="payout_account_name" class="form-label">Account Name / PayPal Email</label>
+                        <input type="text" class="form-control" id="payout_account_name" name="payout_account_name" value="{{ profile.payout_account_name or '' }}">
+                        <div class="form-text">Save Payout Details</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">2. Notification Preferences</div>
+                <div class="card-body">
+                    <p class="small text-muted">Control how and where you receive updates from the platform.</p>
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Notification Event</th>
+                                <th class="text-center">Email</th>
+                                <th class="text-center">Dashboard</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Course & Enrollment Updates</td>
+                                <td class="text-center">
+                                    <input class="form-check-input" type="checkbox" name="notify_email_courses" {% if profile.notify_email_courses %}checked{% endif %}>
+                                </td>
+                                <td class="text-center">
+                                    <input class="form-check-input" type="checkbox" name="notify_dashboard_courses" {% if profile.notify_dashboard_courses %}checked{% endif %}>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Payout & Financial Updates</td>
+                                <td class="text-center">
+                                    <input class="form-check-input" type="checkbox" name="notify_email_payouts" {% if profile.notify_email_payouts %}checked{% endif %}>
+                                </td>
+                                <td class="text-center">
+                                    <input class="form-check-input" type="checkbox" name="notify_dashboard_payouts" {% if profile.notify_dashboard_payouts %}checked{% endif %}>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="form-text mt-2">Update Preferences</div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">3. Password & Security</div>
+                <div class="card-body">
+                    <h5 class="mb-3">🔐 Password & Security</h5>
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="current_password" disabled placeholder="******** (Only for change)">
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="new_password" disabled placeholder="New Password (For change)">
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="2fa_status" disabled>
+                        <label class="form-check-label" for="2fa_status">Two-Factor Authentication (2FA) - <span class="text-danger">Disabled</span></label>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" disabled>Change Password</button>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">4. Setup & Preferences</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="default_timezone" class="form-label">Default Timezone *</label>
+                        <select class="form-select" id="default_timezone" name="default_timezone" required>
+                            <option value="">Select Timezone</option>
+                            {% set timezones = ['Asia/Kolkata (IST)', 'America/New York (EST)', 'Europe/London (GMT)', 'Asia/Tokyo (JST)', 'Australia/Sydney (AEST)'] %}
+                            {% for tz in timezones %}
+                                <option value="{{ tz }}" {% if profile.default_timezone == tz %}selected{% endif %}>{{ tz }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Crucial for scheduling live classes and deadlines.</div>
+                    </div>
+
+                    <label class="form-label mt-3">Student Interaction Preferences</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="allow_messaging" name="allow_messaging" {% if profile.allow_messaging %}checked{% endif %}>
+                        <label class="form-check-label" for="allow_messaging">Allow <strong>Direct Messaging</strong> from students.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="enable_qa_forum" name="enable_qa_forum" {% if profile.enable_qa_forum %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_qa_forum">Enable <strong>Q&A Forum</strong> for my courses.</label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="send_reports" name="send_reports" {% if profile.send_reports %}checked{% endif %}>
+                        <label class="form-check-label" for="send_reports">Send <strong>weekly progress reports</strong> to students.</label>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="bi bi-save me-2"></i> Save Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

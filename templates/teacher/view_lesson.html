@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 offset-lg-1">
+        <h1 class="mb-4 text-primary">Lesson Preview: {{ lesson.title }}</h1>
+        <hr>
+
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                {% if lesson.video_path %}
+                    <h5 class="mb-3">Video Playback</h5>
+                    <div class="ratio ratio-16x9">
+                        <video controls autoplay class="w-100 rounded">
+                            <source src="{{ url_for('static', filename=lesson.video_path) }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning text-center">No video uploaded for this lesson.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <div class="card-header bg-light">Lesson Resources</div>
+            <div class="card-body">
+                {% if lesson.resource_path %}
+                    <p>Required reading, starter files, or templates are available below.</p>
+                    <a href="{{ url_for('static', filename=lesson.resource_path) }}" download class="btn btn-sm btn-outline-info">
+                        <i class="bi bi-download me-2"></i> Download Lesson File
+                    </a>
+                {% else %}
+                    <p class="text-muted">No supplementary resources provided for this lesson.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <a href="{{ url_for('teacher.course_builder', course_id=lesson.module.course_id) }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i> Return to Curriculum
+        </a>
+    </div>
+</div>
+{% endblock %}
+```
+
+## 🚨 Final Steps to Run
+
+1.  **Stop Server.**
+2.  **Run DB Init (CRITICAL):** Since we added new models (`LearningOutcome`, `Lesson`) and updated the `Course` model, you **must** run initialization to update the schema:
+    ```bash
+    flask init-db
+    ```
+3.  **Run Server:**
+    ```bash
+    python run.py

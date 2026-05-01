@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="h3 mb-3 text-gray-800">Review Teacher: {{ user.username }}</h1>
+        <a href="{{ url_for('admin.manage_teachers') }}" class="btn btn-secondary btn-sm mb-4">
+            <i class="fas fa-arrow-left me-1"></i> Back to Teacher List
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow h-100 border-start border-primary border-4">
+            <div class="card-body text-center">
+                <img class="rounded-circle mx-auto mb-3" src="https://placehold.co/100x100/A0A0A0/FFFFFF?text={{ user.username[0] }}" alt="Avatar">
+                <h4 class="card-title">{{ user.username }}</h4>
+                <p class="text-muted small">{{ profile.professional_headline or 'No headline provided' }}</p>
+                <hr>
+
+                <div class="mb-3">
+                    <strong>Current Status:</strong> 
+                    <span class="badge {% if profile.verification_status == 'Approved' %}bg-success{% elif profile.verification_status == 'Rejected' %}bg-danger{% else %}bg-warning{% endif %}">
+                        {{ profile.verification_status }}
+                    </span>
+                </div>
+                
+                {% if profile.verification_status == 'Pending Review' %}
+                    <form method="POST" action="{{ url_for('admin.approve_teacher', user_id=user.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-success btn-sm me-2" onclick="return confirm('Confirm approval for {{ user.username }}?');">Approve Profile</button>
+                    </form>
+                    
+                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal">Reject Profile</button>
+                {% endif %}
+                
+                {% if profile.verification_status == 'Approved' %}
+                    <div class="alert alert-success small mt-3">Profile is fully **Approved**.</div>
+                {% elif profile.verification_status == 'Rejected' %}
+                    <div class="alert alert-danger small mt-3">Profile is **Rejected**. Courses are hidden from students.</div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-indigo-600 text-white fw-bold">Verification & Credentials</div>
+            <div class="card-body">
+                
+                <h5 class="mb-3">Teaching Bio</h5>
+                <p class="text-muted">{{ profile.teaching_bio or 'No bio submitted yet.' }}</p>
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3"><strong>Email:</strong> {{ user.email }}</div>
+                    <div class="col-md-6 mb-3"><strong>Specialities:</strong> {{ profile.teaching_specialities or 'N/A' }}</div>
+                    <div class="col-md-6 mb-3"><strong>Experience:</strong> {{ profile.years_experience or 0 }} years</div>
+                    <div class="col-md-6 mb-3"><strong>Highest Qual:</strong> {{ profile.highest_qualification or 'N/A' }}</div>
+                </div>
+                <hr>
+                
+                <h5 class="mt-4 mb-3">Submitted Documents (Downloadable)</h5>
+                <ul class="list-group list-group-flush">
+                    {% set doc_map = {
+                        'Certificate': profile.certificate_path,
+                        'Identity Proof': profile.identity_proof_path,
+                        'Industry Proof': profile.industry_proof_path,
+                        'Resume': profile.resume_path
+                    } %}
+                    {% for name, path in doc_map.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ name }}
+                            {% if path %}
+                                <a href="{{ url_for('static', filename=path) }}" target="_blank" download class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                            {% else %}
+                                <span class="text-danger small">Missing</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if profile.admin_notes %}
+                    <div class="alert alert-danger mt-4">
+                        <strong>Admin Notes:</strong> {{ profile.admin_notes }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card shadow mt-4">
+            <div class="card-header bg-dark text-white fw-bold">Courses Taught ({{ courses|length }})</div>
+            <ul class="list-group list-group-flush">
+                {% for course in courses %}
+                    <li class="list-group-item">
+                        <strong>{{ course.title }}</strong> - <span class="text-muted small">Difficulty: {{ course.difficulty }}</span>
+                    </li>
+                {% endfor %}
+                {% if not courses %}
+                    <li class="list-group-item text-center text-muted">No courses created by this teacher yet.</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.reject_teacher', user_id=user.id) }}">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="rejectModalLabel">Confirm Rejection</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to **REJECT** this teacher? Their courses will be hidden from students immediately.</p>
+                    <div class="mb-3">
+                        <label for="admin_notes" class="form-label">Reason/Admin Notes (Required for rejection):</label>
+                        <textarea class="form-control" id="admin_notes" name="admin_notes" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Yes, Reject Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

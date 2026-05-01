@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Styling for the floating photo */
+    .profile-photo-corner {
+        position: fixed;
+        top: 80px; /* Below navbar */
+        right: 20px;
+        z-index: 1000;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    @media (max-width: 992px) {
+        .profile-photo-corner {
+            display: none; /* Hide on small screens */
+        }
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-10 offset-lg-1">
+        <h1 class="mb-3">🧑‍🏫 My Professional Profile</h1>
+        <p class="text-muted">This is where you build your public brand and submit credentials for platform verification. Use the <strong>Save/Edit</strong> button below to manage your data.</p>
+        <hr>
+        
+        {% if profile.display_photo %}
+            <!-- Profile Photo in Corner -->
+            <img src="{{ url_for('static', filename=profile.display_photo) }}" alt="Profile Photo" class="profile-photo-corner">
+        {% endif %}
+
+        <!-- VERIFICATION STATUS BANNER (Displays status and admin notes) -->
+        <div class="alert alert-{% if profile.verification_status == 'Approved' %}success{% elif profile.verification_status == 'Rejected' %}danger{% else %}warning{% endif %} d-flex justify-content-between align-items-center mb-4">
+            <strong>Verification Status:</strong> 
+            <span class="badge bg-{% if profile.verification_status == 'Approved' %}success{% elif profile.verification_status == 'Rejected' %}danger{% else %}warning{% endif %}">
+                {{ profile.verification_status }}
+            </span>
+            {% if profile.admin_notes %}
+                <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#adminNotesCollapse">
+                    View Admin Notes
+                </button>
+            {% endif %}
+        </div>
+        {% if profile.admin_notes %}
+        <div class="collapse" id="adminNotesCollapse">
+            <div class="card card-body bg-light small mb-3">
+                <strong>Admin Feedback:</strong> {{ profile.admin_notes }}
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('teacher.profile_management') }}" class="mt-4">
+
+            <!-- ============================================== -->
+            <!-- SECTION 1: PUBLIC PROFILE SHOWCASE -->
+            <!-- ============================================== -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">1. Public Profile Showcase (What Students See)</div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <label for="display_photo" class="form-label">Display Photo (Professional Headshot) *</label>
+                        <input class="form-control" type="file" id="display_photo" name="display_photo" accept=".jpg, .jpeg, .png">
+                        <div class="form-text">Tip: A clear, friendly photo helps build student trust! (JPG/PNG, max 5MB)</div>
+                        {% if profile.display_photo %}
+                            <p class="small text-success mt-2">Current Photo Saved. Upload a new file to replace.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ current_user.username }}" disabled>
+                        <div class="form-text">Your name is linked to your account username.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="professional_headline" class="form-label">Professional Headline / Title *</label>
+                        <input type="text" class="form-control" id="professional_headline" name="professional_headline" value="{{ profile.professional_headline or '' }}" maxlength="100" required>
+                        <div class="form-text">This is your 1-line elevator pitch! Make it compelling. (Max 100 chars)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="teaching_bio" class="form-label">About Me / Teaching Bio *</label>
+                        <textarea class="form-control" id="teaching_bio" name="teaching_bio" rows="4" minlength="100" maxlength="500" required>{{ profile.teaching_bio or '' }}</textarea>
+                        <div class="form-text">Min 100 words, Max 500 words.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="teaching_specialities" class="form-label">Teaching Specialities (Comma-separated)</label>
+                        <input type="text" class="form-control" id="teaching_specialities" name="teaching_specialities" value="{{ profile.teaching_specialities or '' }}">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="years_experience" class="form-label">Years of Teaching Experience</label>
+                            <input type="number" class="form-control" id="years_experience" name="years_experience" value="{{ profile.years_experience or 0 }}" min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Languages Taught In</label>
+                            <div class="form-check">
+                                {% set languages = profile.languages_taught.split(',') if profile.languages_taught else [] %}
+                                <input class="form-check-input" type="checkbox" name="languages_taught" value="English" {% if "English" in languages %}checked{% endif %}>
+                                <label class="form-check-label">English</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="languages_taught" value="Hindi" {% if "Hindi" in languages %}checked{% endif %}>
+                                <label class="form-check-label">Hindi</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="languages_taught" value="Spanish" {% if "Spanish" in languages %}checked{% endif %}>
+                                <label class="form-check-label">Spanish</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="languages_taught" value="Other" {% if "Other" in languages %}checked{% endif %}>
+                                <label class="form-check-label">Other</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SECTION 2: PROFESSIONAL CREDENTIALS -->
+            <!-- ============================================== -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark">2. Professional Credentials (Verification Only)</div>
+                <div class="card-body">
+                    <p class="small text-muted">This information is private and reviewed only by the Admin Team for verification and quality assurance. Verification usually takes 2-3 business days.</p>
+
+                    <div class="mb-3">
+                        <label for="highest_qualification" class="form-label">Highest Qualification / Degree Name *</label>
+                        <input type="text" class="form-control" id="highest_qualification" name="highest_qualification" value="{{ profile.highest_qualification or '' }}" required>
+                    </div>
+                    
+                    <!-- Degree Certificate Upload -->
+                    <div class="mb-3">
+                        <label for="degree_certificate" class="form-label">Degree Certificate / Transcript Upload *</label>
+                        <input class="form-control" type="file" id="degree_certificate" name="degree_certificate" accept=".pdf, .jpg, .jpeg">
+                        {% if profile.certificate_path %}
+                            <p class="small text-success mt-2">
+                                <i class="bi bi-file-earmark-check me-2"></i> File Saved. 
+                                <a href="{{ url_for('static', filename=profile.certificate_path) }}" target="_blank" download class="text-primary fw-bold">Download Current</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Proof of Identity Upload -->
+                    <div class="mb-3">
+                        <label for="proof_of_identity" class="form-label">Proof of Identity (Passport / Driver's License) *</label>
+                        <input class="form-control" type="file" id="proof_of_identity" name="proof_of_identity" accept=".pdf, .jpg, .jpeg" required>
+                        <div class="form-text">Mandatory for verification and payout processing.</div>
+                        {% if profile.identity_proof_path %}
+                            <p class="small text-success mt-2">
+                                <i class="bi bi-file-earmark-check me-2"></i> File Saved. 
+                                <a href="{{ url_for('static', filename=profile.identity_proof_path) }}" target="_blank" download class="text-primary fw-bold">Download Current</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Industry Proof Upload -->
+                    <div class="mb-3">
+                        <label for="industry_proof" class="form-label">Teaching/Industry Proof (Certification or Employment Letter)</label>
+                        <input class="form-control" type="file" id="industry_proof" name="industry_proof" accept=".pdf, .jpg, .jpeg">
+                         {% if profile.industry_proof_path %}
+                            <p class="small text-success mt-2">
+                                <i class="bi bi-file-earmark-check me-2"></i> File Saved. 
+                                <a href="{{ url_for('static', filename=profile.industry_proof_path) }}" target="_blank" download class="text-primary fw-bold">Download Current</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Resume Upload -->
+                    <div class="mb-3">
+                        <label for="cv_resume" class="form-label">CV / Detailed Resume</label>
+                        <input class="form-control" type="file" id="cv_resume" name="cv_resume" accept=".pdf">
+                        {% if profile.resume_path %}
+                            <p class="small text-success mt-2">
+                                <i class="bi bi-file-earmark-check me-2"></i> File Saved. 
+                                <a href="{{ url_for('static', filename=profile.resume_path) }}" target="_blank" download class="text-primary fw-bold">Download Current</a>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Link to Settings Page (Moved section) -->
+            <div class="card shadow mb-4">
+                <div class="card-body text-center">
+                    <p class="mb-2">Need to change your Payout, Notifications, or Security? </p>
+                    <a href="{{ url_for('teacher.settings_management') }}" class="btn btn-outline-danger">
+                        Go to Account Settings
+                    </a>
+                </div>
+            </div>
+
+            <div class="text-center mb-5">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="bi bi-save me-2"></i> Save Profile & Credentials
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
